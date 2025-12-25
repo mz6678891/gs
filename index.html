@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文档格式整理工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+        }
+        
+        .input-section, .output-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title:before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: #3a7bd5;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 300px;
+            line-height: 1.5;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #3a7bd5;
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+        }
+        
+        .input-section textarea {
+            background-color: #f9fbfd;
+        }
+        
+        .output-section textarea {
+            background-color: #f0f7ff;
+        }
+        
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #3a7bd5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2a6bc5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(58, 123, 213, 0.3);
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+        }
+        
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-icon {
+            font-size: 18px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            textarea {
+                min-height: 250px;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>文档格式整理工具</h1>
+            <div class="subtitle">将文档A的格式整理为文档B的样式（选项在题目下方）</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">输入文档A的内容</div>
+                <textarea id="inputText" placeholder="请粘贴文档A的内容到这里..."></textarea>
+                
+                <div class="button-container">
+                    <button id="formatBtn" class="btn btn-primary">
+                        <i class="fas fa-magic btn-icon"></i> 一键整理
+                    </button>
+                    <button id="copyBtn" class="btn btn-success" style="display: none;">
+                        <i class="far fa-copy btn-icon"></i> 复制下面文本
+                    </button>
+                    <button id="downloadBtn" class="btn btn-warning" style="display: none;">
+                        <i class="fas fa-file-word btn-icon"></i> 下载doc文档
+                    </button>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <div class="section-title">整理后的文档B格式</div>
+                <textarea id="outputText" readonly placeholder="整理后的内容将显示在这里..."></textarea>
+            </div>
+        </div>
+        
+        <footer>
+            <p>文档格式整理工具 &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const formatBtn = document.getElementById('formatBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            // 整理文档格式的函数
+            function formatDocument(text) {
+                if (!text.trim()) return "";
+                
+                let lines = text.split('\n');
+                let formattedLines = [];
+                let currentQuestion = '';
+                let currentOptions = [];
+                let currentQuestionNumber = '';
+                let processingQuestion = false;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    
+                    // 跳过空行
+                    if (line === '') continue;
+                    
+                    // 检测是否是大题标题（如一、，二、，三、）
+                    if (/^(一、|二、|三、|四、|五、|六、|七、|八、|九、|十、)/.test(line)) {
+                        // 如果之前有正在处理的问题，先保存
+                        if (processingQuestion && currentQuestion) {
+                            // 添加题目
+                            formattedLines.push(currentQuestion);
+                            
+                            // 添加选项（如果有）
+                            if (currentOptions.length > 0) {
+                                formattedLines.push(currentOptions.join('    '));
+                            }
+                            
+                            // 添加空行分隔
+                            formattedLines.push('');
+                            
+                            // 重置
+                            currentQuestion = '';
+                            currentOptions = [];
+                            processingQuestion = false;
+                        }
+                        
+                        // 添加大题标题
+                        formattedLines.push(line);
+                        formattedLines.push('');
+                        continue;
+                    }
+                    
+                    // 检测是否是题号开头（如1.，2.，10.等）
+                    if (/^\d+\./.test(line)) {
+                        // 如果之前有正在处理的问题，先保存
+                        if (processingQuestion && currentQuestion) {
+                            // 添加题目
+                            formattedLines.push(currentQuestion);
+                            
+                            // 添加选项（如果有）
+                            if (currentOptions.length > 0) {
+                                formattedLines.push(currentOptions.join('    '));
+                            }
+                            
+                            // 添加空行分隔
+                            formattedLines.push('');
+                        }
+                        
+                        // 开始新题目
+                        currentQuestion = line;
+                        currentOptions = [];
+                        processingQuestion = true;
+                        currentQuestionNumber = line.match(/^\d+/)[0];
+                    } 
+                    // 检测是否是选项（以A.，B.，C.，D.开头）
+                    else if (/^[A-D]\./.test(line) && processingQuestion) {
+                        // 添加选项内容
+                        let optionText = line;
+                        
+                        // 检查下一行是否是选项内容（选项内容可能单独一行）
+                        if (i + 1 < lines.length) {
+                            let nextLine = lines[i + 1].trim();
+                            // 如果下一行不是空行且不是题号或选项开头，则合并为选项内容
+                            if (nextLine !== '' && !/^\d+\./.test(nextLine) && !/^[A-D]\./.test(nextLine)) {
+                                optionText += ' ' + nextLine;
+                                i++; // 跳过下一行
+                            }
+                        }
+                        
+                        currentOptions.push(optionText);
+                    }
+                    // 检测是否是"单选题"、"多选题"、"判断题"行
+                    else if (line.includes('单选题') || line.includes('多选题') || line.includes('判断题')) {
+                        // 这些信息合并到题目中
+                        if (currentQuestion) {
+                            currentQuestion += '   ' + line;
+                        }
+                    }
+                    // 其他内容（如分数信息等）
+                    else if (processingQuestion) {
+                        // 如果不是选项，但以数字开头，可能是分数信息，合并到题目中
+                        if (!/^[A-D]\./.test(line) && currentQuestion) {
+                            // 检查是否包含"分"字，这通常是分数信息
+                            if (line.includes('分') || line.includes('题') || line.includes('选择')) {
+                                currentQuestion += '   ' + line;
+                            }
+                        }
+                    }
+                }
+                
+                // 处理最后一个问题
+                if (processingQuestion && currentQuestion) {
+                    // 添加题目
+                    formattedLines.push(currentQuestion);
+                    
+                    // 添加选项（如果有）
+                    if (currentOptions.length > 0) {
+                        formattedLines.push(currentOptions.join('    '));
+                    }
+                }
+                
+                // 清理格式
+                let result = formattedLines.join('\n');
+                
+                // 清理多余的空行（最多保留一个空行）
+                result = result.replace(/\n{3,}/g, '\n\n');
+                
+                return result;
+            }
+            
+            // 一键整理按钮点击事件
+            formatBtn.addEventListener('click', function() {
+                const inputContent = inputText.value.trim();
+                if (!inputContent) {
+                    alert('请输入文档A的内容');
+                    return;
+                }
+                
+                const formattedContent = formatDocument(inputContent);
+                outputText.value = formattedContent;
+                
+                // 显示复制按钮和下载按钮
+                copyBtn.style.display = 'inline-flex';
+                downloadBtn.style.display = 'inline-flex';
+                
+                // 添加成功效果
+                formatBtn.innerHTML = '<i class="fas fa-check btn-icon"></i> 整理完成';
+                formatBtn.style.backgroundColor = '#2ecc71';
+                
+                setTimeout(() => {
+                    formatBtn.innerHTML = '<i class="fas fa-magic btn-icon"></i> 一键整理';
+                    formatBtn.style.backgroundColor = '';
+                }, 1500);
+            });
+            
+            // 复制按钮点击事件
+            copyBtn.addEventListener('click', function() {
+                if (!outputText.value.trim()) {
+                    alert('输出框为空，无法复制');
+                    return;
+                }
+                
+                outputText.select();
+                outputText.setSelectionRange(0, 99999); // 移动设备支持
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        // 显示复制成功效果
+                        copyBtn.innerHTML = '<i class="fas fa-check btn-icon"></i> 已复制';
+                        copyBtn.style.backgroundColor = '#3498db';
+                        
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '<i class="far fa-copy btn-icon"></i> 复制下面文本';
+                            copyBtn.style.backgroundColor = '';
+                        }, 1500);
+                    } else {
+                        alert('复制失败，请手动选择并复制文本');
+                    }
+                } catch (err) {
+                    alert('复制失败，请手动选择并复制文本');
+                }
+            });
+            
+            // 下载doc文档按钮点击事件
+            downloadBtn.addEventListener('click', function() {
+                if (!outputText.value.trim()) {
+                    alert('输出框为空，无法下载');
+                    return;
+                }
+                
+                const content = outputText.value;
+                
+                // 创建Word文档内容 - 删除标题，只保留内容
+                const docContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        @page {
+                            margin: 2cm;
+                        }
+                        body {
+                            font-family: 'SimSun', '宋体', serif;
+                            font-size: 10.5pt; /* 五号字体 */
+                            line-height: 1.5;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        p {
+                            margin: 0;
+                            padding: 0;
+                            text-indent: 0cm; /* 文本之前0厘米 */
+                            text-align: left;
+                            margin-bottom: 0pt; /* 段后间距0磅 */
+                            margin-top: 0pt; /* 段前间距0磅 */
+                        }
+                        /* 确保所有元素都没有额外间距 */
+                        div, span, h1, h2, h3, h4, h5, h6 {
+                            margin: 0;
+                            padding: 0;
+                            line-height: 1.5;
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${content.split('\n').map(line => {
+                        if (line.trim() === '') {
+                            return '<p>&nbsp;</p>';
+                        } else {
+                            return `<p>${line}</p>`;
+                        }
+                    }).join('')}
+                </body>
+                </html>
+                `;
+                
+                // 将内容转换为Blob
+                const blob = new Blob(['\ufeff', docContent], {
+                    type: 'application/msword'
+                });
+                
+                // 创建下载链接
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `整理后的文档_${new Date().toISOString().slice(0,10)}.doc`;
+                
+                // 触发下载
+                document.body.appendChild(a);
+                a.click();
+                
+                // 清理
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+                
+                // 显示下载成功效果
+                downloadBtn.innerHTML = '<i class="fas fa-check btn-icon"></i> 已下载';
+                downloadBtn.style.backgroundColor = '#3498db';
+                
+                setTimeout(() => {
+                    downloadBtn.innerHTML = '<i class="fas fa-file-word btn-icon"></i> 下载doc文档';
+                    downloadBtn.style.backgroundColor = '';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
