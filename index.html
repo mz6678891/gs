@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>文档格式整理工具</title>
+    <title>选择题格式整理工具</title>
     <style>
         * {
             margin: 0;
@@ -198,14 +198,14 @@
 <body>
     <div class="container">
         <header>
-            <h1>文档格式整理工具</h1>
-            <div class="subtitle">将文档A的格式整理为文档B的样式（选项在题目下方）</div>
+            <h1>选择题格式整理工具</h1>
+            <div class="subtitle">将稀疏选择题文本的格式整理为紧凑的样式</div>
         </header>
         
         <div class="main-content">
             <div class="input-section">
-                <div class="section-title">输入文档A的内容</div>
-                <textarea id="inputText" placeholder="请粘贴文档A的内容到这里..."></textarea>
+                <div class="section-title">输入稀疏选择题内容</div>
+                <textarea id="inputText" placeholder="请粘贴稀疏选择题内容到这里..."></textarea>
                 
                 <div class="button-container">
                     <button id="formatBtn" class="btn btn-primary">
@@ -221,13 +221,13 @@
             </div>
             
             <div class="output-section">
-                <div class="section-title">整理后的文档B格式</div>
+                <div class="section-title">整理后的紧凑格式</div>
                 <textarea id="outputText" readonly placeholder="整理后的内容将显示在这里..."></textarea>
             </div>
         </div>
         
         <footer>
-            <p>文档格式整理工具 &copy; 2023</p>
+            <p>选择题格式整理工具 &copy; 2025</p>
         </footer>
     </div>
 
@@ -424,7 +424,7 @@
                 
                 const content = outputText.value;
                 
-                // 创建Word文档内容 - 删除标题，只保留内容
+                // 创建Word文档内容
                 const docContent = `
                 <!DOCTYPE html>
                 <html>
@@ -478,7 +478,7 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `整理后的文档_${new Date().toISOString().slice(0,10)}.doc`;
+                a.download = `整理后的题目_${new Date().toISOString().slice(0,10)}.doc`;
                 
                 // 触发下载
                 document.body.appendChild(a);
